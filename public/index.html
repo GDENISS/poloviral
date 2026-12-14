@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
+<title>PoloViral — Social Media Growth Panel</title>
+<link rel="icon" type="image/png" href="/favicon.png">
+<meta name="description" content="PoloViral — followers, likes, views and engagement for every platform, priced per 1,000 in your own currency.">
+<meta name="theme-color" content="#050807">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<div class="shell">
+  <!-- Left sidebar navigation (owner's reference layout). Rendered by
+       app.js so it can adapt to guest / customer / admin. On phones /
+       big zoom it is a fixed left vertical rail: the primary buttons
+       (Home, Services, Track order, Wallet, Account — logged-in or
+       guest order/track flow only, never the guest landing) stack
+       vertically at its top so they are always on screen; there is
+       no bottom navigation bar. The top-bar menu button expands it. -->
+  <aside id="sidebar" class="sidebar" aria-label="Main navigation"></aside>
+
+  <div class="main-col">
+    <header class="topbar">
+      <button id="menuBtn" class="btn ghost menu-btn" aria-label="Open navigation menu" aria-expanded="false" title="Menu">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <a class="brand" href="#/" id="topBrandLink">
+        <span class="logo-anim"><img src="/logo.jpg" alt="PoloViral logo" class="brand-logo" id="topBrandLogo"></span>
+        <span class="brand-name" id="topBrandName">Polo<em>Viral</em></span>
+      </a>
+      <!-- Always-visible counting-numbers strip at the top next to the
+           logo (owner visibility fix): Panel orders / Services /
+           Countries, count-up animated by app.js from REAL figures
+           (/api/recent-orders). Unlike the ticker below it never
+           hides — even at zero orders it shows the true numbers. -->
+      <div id="topStats" class="top-stats" aria-label="PoloViral live numbers">
+        <span class="top-stat"><b id="topStatOrders">0</b><small>Panel orders</small></span>
+        <span class="top-stat"><b id="topStatServices">0</b><small>Services</small></span>
+        <span class="top-stat"><b id="topStatCountries">0</b><small>Countries</small></span>
+      </div>
+      <!-- Live activity ticker (original pill): REAL recent paid
+           orders only (filled by app.js from /api/recent-orders);
+           stays hidden when there are none — never fabricated. It
+           sits in its OWN lane below the main top-bar row so it never
+           displays on top of the emblem, service-icon marquee, counting
+           strip, balance or buttons; CSS removes the lane entirely
+           at widths where it cannot fit cleanly. -->
+      <div id="liveTickerLane" class="live-ticker-lane hidden">
+        <div id="liveTicker" class="live-ticker hidden" aria-live="off"></div>
+      </div>
+      <!-- Service-icon marquee (owner: replace the galloping polo
+           player): brand icons (TikTok, WhatsApp, Instagram,
+           Telegram, Facebook, YouTube, X, Spotify, Threads, Reddit
+           and more, original glyphs matching the platform grid)
+           drifting slowly across the upper top-bar lane with a
+           gentle up/down bob, in a CONTINUOUS seamless loop — two
+           identical groups, track translates 0 -> -50%, so the
+           second group takes the first group's exact place and the
+           loop restarts immediately with no gap or jump. Built by
+           app.js from the same BRAND_GLYPHS as the grid. Behind the
+           logo/counting strip/balance/buttons, pointer-events
+           none, hidden under prefers-reduced-motion. -->
+      <div class="svc-marquee" aria-hidden="true"><div class="svc-marquee-track" id="svcMarqueeTrack"></div></div>
+      <div class="top-actions">
+        <label class="currency-box lang-box" title="Language">
+          <span class="currency-box-label">Language</span>
+          <select id="langSelect" class="country-select" aria-label="Language"></select>
+        </label>
+        <label class="currency-box" title="Country &amp; currency">
+          <span class="currency-box-label">Change currency</span>
+          <select id="countrySelect" class="country-select" aria-label="Country and currency"></select>
+        </label>
+        <span id="balanceBox" class="balance-box hidden">
+          <span class="balance-box-label">Balance</span>
+          <b id="walletBalance">Balance…</b>
+        </span>
+        <!-- Main admin sells the services, he does not buy them from
+             himself: no wallet balance / Add funds in his header.
+             Admin stats sit in that slot instead (filled by app.js
+             from /api/admin/overview). -->
+        <a id="adminStatsBox" class="balance-box admin-stats-box hidden" href="#/admin" title="Admin Panel — users, pending orders, pending deposits" aria-label="Admin stats — open Admin Panel">
+          <span class="balance-box-label">Admin</span>
+          <b id="adminStatsText">…</b>
+        </a>
+        <a id="walletChip" class="wallet-chip hidden" href="#/dashboard?tab=wallet" title="Wallet — add funds" aria-label="Wallet balance, add funds">
+          <svg class="wallet-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v2"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2Z"/><circle cx="16.5" cy="14" r="1.4" fill="currentColor"/></svg>
+          <span class="wallet-add">Add funds</span>
+        </a>
+        <a href="#/signup?intent=reseller" id="resellerLink" class="btn lime reseller-top-link hidden">Become a reseller & earn — free</a>
+        <a href="#/dashboard?tab=tickets" id="supportLink" class="btn ghost support-link" title="Support">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z"/></svg>
+          <span class="support-link-text">Support</span>
+        </a>
+        <a href="#/dashboard" id="dashLink" class="btn ghost hidden">Dashboard</a>
+        <a href="#/admin" id="adminLink" class="btn admin-btn hidden">ADMIN PANEL</a>
+        <a href="#/login" id="loginLink" class="btn ghost">Sign in</a>
+        <a href="#/signup" id="signupLink" class="btn lime">Create account</a>
+        <button id="logoutBtn" class="btn ghost hidden">Log out</button>
+      </div>
+    </header>
+
+    <!-- Admin "log in as" view-only banner: rendered by app.js whenever
+         the session is impersonating a customer. Persistent on every
+         screen with the explanation + Return to admin, so the admin
+         is never surprised by a disabled action. -->
+    <div id="impersonationBanner" class="impersonation-banner hidden" role="alert"></div>
+
+    <!-- Boot placeholder: visible until app.js renders the first
+         screen, so a slow connection never shows a blank panel. -->
+    <main id="app">
+      <div id="pvBoot" class="card" style="text-align:center;padding:34px 18px" role="status">
+        <p style="margin:0;font-weight:800" id="bootBrand">Loading PoloViral…</p>
+        <p class="muted" style="margin:8px 0 0">On a slow connection this can take a moment — please keep this page open.</p>
+        <div id="pvBootSlow" style="display:none">
+          <p class="muted" style="margin:12px 0 0">This is taking longer than usual — your connection may be slow. Your account, wallet and orders are safe.</p>
+          <button type="button" class="btn" style="margin-top:12px" onclick="window.location.reload()" id="bootReload">Reload PoloViral</button>
+        </div>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <img src="/logo.jpg" alt="" class="footer-logo" id="footerLogo">
+      <p id="footerBrandText">PoloViral — followers, likes, views and engagement for every platform, priced per 1,000 in your own currency.</p>
+      <p id="resellerFooter" class="hidden"><a href="#/signup?intent=reseller" id="resellerFooterLink"><b>Become a reseller & earn — free</b></a><span id="resellerFooterText"> — create your own free panel with your domain, logo and payment processors, and earn your markup on every sale.</span></p>
+      <p class="muted">No passwords for your social accounts are ever needed. Orders are delivered by our provider network.</p>
+    </footer>
+  </div>
+</div>
+
+<div id="supportFloats" class="support-floats" aria-label="Support chat">
+<a id="tgFloat" class="support-float tg-float hidden" href="#" target="_blank" rel="noopener" aria-label="Chat with us on Telegram" title="Chat with us on Telegram">
+  <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path fill="currentColor" d="M21.9 4.4 18.8 19c-.2 1-.8 1.3-1.7.8l-4.7-3.5-2.3 2.2c-.3.3-.5.5-1 .5l.4-4.8L18 6.4c.4-.3-.1-.5-.6-.2L6.6 13 2 11.6c-1-.3-1-1 .2-1.5L20.4 3c.8-.3 1.6.2 1.5 1.4Z"/></svg>
+</a>
+<a id="waFloat" class="support-float wa-float hidden" href="#" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp" title="Chat with us on WhatsApp">
+  <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path fill="currentColor" d="M12 2.6c-5.2 0-9.4 3.8-9.4 8.5 0 1.5.4 2.9 1.2 4.1L2.6 21.4l6.4-1.1c.9.3 1.9.4 3 .4 5.2 0 9.4-3.8 9.4-8.5S17.2 2.6 12 2.6Z"/><circle cx="7.9" cy="11.6" r="1.3" fill="#25D366"/><circle cx="12" cy="11.6" r="1.3" fill="#25D366"/><circle cx="16.1" cy="11.6" r="1.3" fill="#25D366"/></svg>
+</a>
+</div>
+
+<div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+<script>
+  // If app.js has not rendered after 12 seconds, offer a reload
+  // instead of leaving a silent loading screen.
+  window.setTimeout(function () {
+    var slow = document.getElementById('pvBootSlow');
+    if (slow && document.getElementById('pvBoot')) slow.style.display = 'block';
+  }, 12000);
+</script>
+<script src="/i18n.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

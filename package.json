@@ -1,0 +1,1 @@
+{"description":"PoloViral SMM panel — standalone deployable build (Node.js + SQLite, zero npm dependencies)","engines":{"node":">=22.5.0"},"license":"UNLICENSED","main":"server.js","name":"poloviral-standalone","private":true,"scripts":{"dev":"node --watch server.js","start":"node server.js"},"type":"commonjs","version":"1.0.0"}
